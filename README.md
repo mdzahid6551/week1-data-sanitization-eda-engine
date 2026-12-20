@@ -1,55 +1,80 @@
-Markdown
+Markdown<div align="center">
+
 # 🧹 Week 1 — Automated Data Sanitization & Exploratory Data Analysis (EDA) Engine
 
-**Modular Python Data Pipeline · Automated Profiling · Defensive Data Cleaning · Headless 300-DPI Visualizations · Zero-Warning Test Suite**
+**🔍 Modular Python Data Profiling · 🧼 Defensive Data Cleaning · 📈 Headless 300-DPI Visualizations · 🧪 Zero-Warning Verification**
 
 *4-Week Data Science Track | Week 1 Milestone*
 
-🎯 [Overview](#-1-project-overview) · 🧱 [Architecture](#-3-pipeline-architecture) · 🔍 [Data Issues](#-4-data-quality-issues-audited) · 🔧 [Remediation](#-5-sanitization--cleaning-logic) · 📊 [Results](#-6-verified-results-before-vs-after) · 📸 [Visualizations](#-7-eda-visualizations--evidence) · 🗂️ [Structure](#-8-repository-structure) · 💻 [Run It](#-9-how-to-run) · 🚧 [Limitations](#-10-limitations)
+![Python](https://img.shields.io/badge/Python-3.14.6-3776AB?style=flat-square&logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-3.0.5-150458?style=flat-square&logo=pandas&logoColor=white)
+![matplotlib](https://img.shields.io/badge/matplotlib-3.11.1-11557C?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-48%2F48%20Passed-2ea44f?style=flat-square)
+![Warnings](https://img.shields.io/badge/Warnings-0%20(-W%20error)-2ea44f?style=flat-square)
+
+🎯 [Overview](#-1-project-overview) · 🧱 [Architecture](#-3-scope--pipeline-architecture) · 🔍 [Issues](#-4-data-quality-issues-audited) · 🔧 [Fixes](#-5-before-and-after-sanitization-logic) · 📊 [Verification](#-6-verification-results-before-vs-after) · 📸 [Evidence](#-7-eda-visualizations--evidence) · 💻 [Run It](#-9-reproducibility-checklist--local-setup) · 🚧 [Limitations](#-10-limitations)
+
+</div>
 
 ---
 
 ## 🎯 1. Project Overview
 
-This Week 1 milestone is a modular, reproducible **Automated Data Sanitization & Exploratory Data Analysis (EDA) Engine** built in Python using `pandas`, `numpy`, `matplotlib`, and `seaborn`. It ingests messy, real-world CSV datasets, generates structural profiles, performs programmatic cleaning and outlier mitigation, exports production-ready CSV outputs, and generates 300-DPI visual insights—all without mutating raw input files.
+This Week 1 milestone is a modular, reproducible **Automated Data Sanitization & Exploratory Data Analysis (EDA) Engine** built in Python with `pandas`, `numpy`, `matplotlib`, and `seaborn`. It ingests messy CSV datasets, produces structural audit profiles, applies programmatic cleaning and two-layer outlier mitigation, renders headless 300-DPI visual insights, and exports production-ready CSV outputs.
 
-> **Important:** The raw dataset (`data/raw/messy_ecommerce_sales.csv`) remains untouched as the audit baseline. All transformations run on immutable DataFrame copies via `df.copy()` and export cleanly to `data/processed/cleaned_ecommerce_sales.csv`.
+> [!IMPORTANT]
+> **Project scope:** This is an educational, reproducible data-engineering and EDA pipeline built on a synthetic messy e-commerce dataset (`messy_ecommerce_sales.csv`). The raw input CSV remains completely unmodified as the audit baseline; all transformations run on immutable DataFrame copies via `df.copy()`.
 
 ### 📊 Results at a Glance
 
 | Verification | Environment | Result |
 | :--- | :--- | :--- |
-| Automated unit & integration tests (`python -W error`) | Local (Python 3.14.6 / pandas 3.0.5) | ✅ **48/48 passed** (0 warnings) |
-| Duplicate removal | `messy_ecommerce_sales.csv` | ✅ **3 exact duplicates dropped** (`23 → 20` rows) |
+| Automated unit & integration tests (`python -W error`) | 🖥️ Local (Python 3.14.6 / pandas 3.0.5) | ✅ **48/48 passed** (0 warnings) |
+| Exact duplicate removal | `messy_ecommerce_sales.csv` | ✅ **3 duplicates dropped** (`23 → 20` rows) |
 | Missing & placeholder cell sanitization | `messy_ecommerce_sales.csv` | ✅ **4 missing cells → 0** (`1.74% → 0.00%`) |
+| Invalid date (`NaT`) handling | `ORD-1005` (`Order_Date`) | ✅ **1 `NaT` → 0** (median date imputed) |
 | Figure memory leak check (27 runs) | Headless `Agg` backend (matplotlib 3.11.1) | ✅ **0 leaked figures** (`plt.get_fignums() == []`) |
-| EDA visualization artifacts | `eda_outputs/` | ✅ **3 high-DPI (300 DPI) PNG charts generated** |
+| EDA visualization artifacts | `eda_outputs/` | ✅ **3 PNG charts generated** (300 DPI) |
 | Combined audit report | `sanitization_audit_report.md` | ✅ **Before vs. After Markdown report exported** |
+
+### 📦 Project Delivery
+
+- 🧭 **Stages 1–5 — Modular Core Engine:** Decoupled modules for profiling (`data_profiler.py`), cleaning (`data_cleaner.py`), outlier mitigation (`outlier_handler.py`), and headless EDA visualization (`eda_engine.py`), wired together via the `DataSanitizationEngine` facade in `pipeline.py`.
+- 🧱 **Strict Raw/Processed Separation:** Raw data (`data/raw/messy_ecommerce_sales.csv`) stays untouched; sanitized data exports cleanly to `data/processed/cleaned_ecommerce_sales.csv` with `index=False`.
+- 🧪 **Zero-Warning Verification:** All 5 test suites pass under `python -W error -m unittest discover -v` with pandas 3.0+ nullable dtype and `StringDtype` safety.
 
 ---
 
 ## 📌 2. Project Objectives
 
-1. **Dataset Ingestion & Profiling:** Load messy CSV datasets safely and produce structural summaries (`shape`, `df.info()`, missing value counts/percentages, exact duplicates, and `df.describe()` across numeric, categorical, and datetime columns).
-2. **Programmatic Data Cleaning:** Remove exact duplicate rows *before* imputation, normalize placeholder strings (`"none"`, `"NULL"`, `"N/A"`, `""`) to `pd.NA`, standardize mixed casing/whitespace, parse and impute invalid dates (`NaT`), derive arithmetic totals (`Revenue = Units_Sold * Unit_Price`), and impute remaining nulls (median/mode).
-3. **Outlier & Anomaly Mitigation:** Apply explicit domain bounds (e.g., non-negative sales/prices) *before* computing quartiles, then Winsorize extreme statistical outliers using Tukey IQR fences (`[Q1 - k·IQR, Q3 + k·IQR]`).
-4. **Automated EDA & Visualization:** Generate 3 publication-ready, 300-DPI PNG visualizations (`distribution.png`, `categorical_breakdown.png`, `correlation_heatmap.png`) using a headless `Agg` backend and pure-NumPy Silverman Gaussian KDE (no `scipy` required).
-5. **Reproducible Export & Verification:** Consolidate all stages into an object-oriented `DataSanitizationEngine` facade in `pipeline.py`, export `cleaned_ecommerce_sales.csv` without row indices, and verify all modules with strict `-W error` unit/integration tests.
+1. **Dataset Ingestion & Profiling:** Load messy CSV files with strict path/format validation and generate structural summaries (`shape`, `df.info()`, missing value counts/percentages, exact duplicates, and `df.describe()` across numeric, categorical, and datetime subsets).
+2. **Programmatic Data Cleaning:** Drop exact duplicates *before* imputation, normalize placeholder strings (`"none"`, `"NULL"`, `"N/A"`, `""`) to `pd.NA`, unify mixed casing and whitespace, parse and impute invalid dates (`NaT`), derive arithmetic totals (`Revenue = Units_Sold * Unit_Price`), and impute remaining nulls (median/mode).
+3. **Outlier & Anomaly Mitigation:** Apply explicit domain bounds (e.g., non-negative counts/prices, realistic age range) *before* computing quartiles, then Winsorize extreme statistical outliers using Tukey IQR fences (`[Q1 - k·IQR, Q3 + k·IQR]`).
+4. **Automated EDA & Visualizations:** Produce 3 publication-ready, 300-DPI PNG visualizations (`distribution.png`, `categorical_breakdown.png`, `correlation_heatmap.png`) using a headless `Agg` backend and pure-NumPy Silverman Gaussian KDE (no `scipy` dependency).
+5. **Reproducible Export & Documentation:** Consolidate all stages into an object-oriented CLI/library pipeline (`pipeline.py`), export `cleaned_ecommerce_sales.csv`, and generate a complete Before vs. After Markdown audit report.
 
 ---
 
-## 🧱 3. Pipeline Architecture
+## 🧱 3. Scope & Pipeline Architecture
 
-The engine is organized into four decoupled, pure-function modules orchestrated by a single facade class (`DataSanitizationEngine` in `pipeline.py`):
+| Layer | 🎯 A · Raw Audit Baseline | 🛡️ B · Sanitized Production Output |
+| :--- | :--- | :--- |
+| **File Path** | `data/raw/messy_ecommerce_sales.csv` | `data/processed/cleaned_ecommerce_sales.csv` |
+| **Dimensions** | `23 rows × 10 columns` | `20 rows × 10 columns` |
+| **Missing Cells** | `4` (`1.74%`) + placeholders (`none`, `NULL`, `N/A`) | `0` (`0.00%`) |
+| **Exact Duplicates** | `3` (`ORD-1001`, `ORD-1004`, `ORD-1014`) | `0` |
+| **Mutation Policy** | Unmodified baseline | Pure copies (`df.copy()`) exported with `index=False` |
 
-| Stage | Module | Responsibility | Key Output / Audit Dataclass |
+### Pipeline Stages
+
+| Stage | Module | Core Responsibility | Audit Dataclass |
 | :--- | :--- | :--- | :--- |
-| **1. Raw Profiling** | `data_profiler.py` | CSV loading, schema validation, `df.info()`, missingness, duplicates, `df.describe()` | `DatasetProfile` |
-| **2. Data Cleaning** | `data_cleaner.py` | Placeholder normalization, canonical casing, mixed date parsing/handling, deduplication, derived arithmetic products, median/mode imputation | `CleaningReport` |
-| **3. Outlier Handling** | `outlier_handler.py` | Domain bound clipping (pre-quantile) and Tukey IQR Winsorization with nullable `Int64 → Float64` promotion | `OutlierReport` |
-| **4. Post-Sanitization Profile** | `data_profiler.py` | Re-profiles cleaned data to verify 0 nulls, 0 duplicates, and bounded numeric ranges | `DatasetProfile` |
-| **5. EDA & Visualization** | `eda_engine.py` | Automatic ID-safe feature selection, 300-DPI headless chart rendering, and deterministic insights | `EDAReport` |
-| **6. Orchestration & Export** | `pipeline.py` | End-to-end execution, Markdown Before/After audit report, and CSV export (`index=False`) | `PipelineResult` |
+| **1. Raw Profiling** | `data_profiler.py` | CSV validation, `df.info()`, missingness, duplicates, `df.describe()` | `DatasetProfile` |
+| **2. Data Cleaning** | `data_cleaner.py` | Placeholder normalization, canonical casing, mixed date parsing/handling, deduplication, derived products, median/mode imputation | `CleaningReport` |
+| **3. Outlier Handling** | `outlier_handler.py` | Pre-quantile domain clipping & Tukey IQR Winsorization with nullable `Int64 → Float64` safety | `OutlierReport` |
+| **4. Post-Sanitization Profile** | `data_profiler.py` | Re-profiles cleaned data to confirm 0 nulls, 0 duplicates, and bounded numeric ranges | `DatasetProfile` |
+| **5. EDA & Visualization** | `eda_engine.py` | ID-safe feature selection, 300-DPI headless charts, deterministic insights | `EDAReport` |
+| **6. Facade & Export** | `pipeline.py` | `DataSanitizationEngine` orchestrator, Markdown audit report, CSV export | `PipelineResult` |
 
 ### 🧰 Technology Stack
 
@@ -57,79 +82,52 @@ The engine is organized into four decoupled, pure-function modules orchestrated 
 | :--- | :--- |
 | **Language Runtime** | Python 3.14.6 |
 | **Data Manipulation** | `pandas` 3.0.5 (compatible with `StringDtype` & nullable `Int64`/`Float64`) |
-| **Numerical Computing** | `numpy` (used for IQR fences and pure-NumPy Silverman Gaussian KDE) |
+| **Numerical Computing** | `numpy` (IQR fences & pure-NumPy Silverman Gaussian KDE) |
 | **Visualization** | `matplotlib` 3.11.1 (`Agg` headless backend), `seaborn` (300 DPI export) |
 | **Testing** | Python `unittest` (`python -W error -m unittest discover -v`) |
 | **Version Control** | Git & GitHub |
 
 ---
 
-## 🔍 4. Data Quality Issues Audited (`messy_ecommerce_sales.csv`)
+## 🔍 4. Data Quality Issues Audited
 
-The raw input dataset (`23 rows × 10 columns`) contained realistic real-world data corruption:
+> [!NOTE]
+> The table below summarizes the real-world data defects intentionally present in `data/raw/messy_ecommerce_sales.csv` (`23 rows × 10 columns`) and audited during Stage 1.
 
-| Issue Category | Specific Examples Found in Raw Data | Impact if Unhandled |
-| :--- | :--- | :--- |
-| **Exact Duplicates** | `ORD-1001`, `ORD-1004`, and `ORD-1014` repeated (3 duplicate rows) | Skews sums, averages, medians, and modes |
-| **Inconsistent Casing & Whitespace** | `"electronics"`, `"Electronics "`, `"FURNITURE"`, `"North"`, `"north"`, `"SOUTH"`, `"UPI"`, `"upi"`, `"  rohan sharma "` | Splits identical categories into separate bars in EDA charts |
-| **Placeholder & Missing Values** | `"none"`, `"NULL"`, `"N/A"` in text columns; blank `Revenue` (`ORD-1009`) and `Customer_Age` (`ORD-1015`) | Corrupts categorical mode calculations and breaks numeric aggregations |
-| **Invalid / Mixed Dates** | `2026-01-05`, `05/01/2026`, `2026/01/07`, and `"invalid_date"` (`ORD-1005`) | Produces `NaT` nulls and breaks chronological sorting |
-| **Domain Anomalies & Outliers** | Negative `Units_Sold` (`-3`), `Revenue` (`-4500`), `Customer_Age` (`-5`); sentinel `Customer_Age = 999`; extreme spike `Revenue = 375000` (`ORD-1012`) | Heavily distorts means, variance, histograms, and correlation matrices |
-
----
-
-## 🔧 5. Sanitization & Cleaning Logic
-
-1. **Pure / Immutable Execution:** Every transform starts with `df = df.copy()` and avoids chained assignment or `inplace=True`, keeping caller DataFrames untouched.
-2. **Placeholder Normalization (`normalize_placeholders`):** Strips whitespace and converts `{"nan", "none", "null", "n/a", ""}` (case-insensitive) to `pd.NA` across `StringDtype`, `object`, and `CategoricalDtype` columns *before* deduplication and mode imputation.
-3. **Canonical Case Standardization (`standardize_text_case`):** Defaults to `case_strategy="canonical"`, unifying mixed casing (e.g., `"electronics"` / `"FURNITURE"` → `"Electronics"`, `"Furniture"`; `"upi"` / `"UPI"` → `"UPI"` via `DEFAULT_UPPER_ACRONYMS`) while preserving ID columns (`Order_ID`).
-4. **Deduplication Before Imputation:** Exact duplicate rows are dropped *first* so repeated records do not skew numeric medians or categorical modes.
-5. **Conservative Date Parsing & `NaT` Handling:** Parses mixed date formats with `pd.to_datetime(..., format="mixed", errors="coerce")` and fills remaining `NaT` values using the median date (configurable via `--date-missing-strategy`).
-6. **Derived Arithmetic Products (`derive_missing_products`):** Infers and validates `Revenue = Units_Sold * Unit_Price` (`>= 80%` agreement on complete rows) to fill `ORD-1009`'s missing `Revenue` as **`18000.0`** before falling back to median imputation.
-7. **Two-Layer Outlier Mitigation (`outlier_handler.py`):**
-   - **Layer 1 (`clip_domain_bounds`):** Clamps impossible sentinels (`-999`, `999`, negative counts) *before* calculating `Q1`, `Q3`, and `IQR`.
-   - **Layer 2 (`cap_iqr_outliers`):** Winsorizes extreme outliers using Tukey fences `[Q1 - 1.5·IQR, Q3 + 1.5·IQR]`, skipping binary flags, IDs, and zero-IQR columns.
-   - **Nullable Dtype Safety:** Promotes nullable `Int64` columns to `Float64` *only* when a fractional fence actually clips values (`cast_to_float=True`).
-
----
-
-## 📊 6. Verified Results (Before vs. After)
-
-### Dataset Health Summary
-
-| Metric | Raw (`messy_ecommerce_sales.csv`) | Sanitized (`cleaned_ecommerce_sales.csv`) | Change |
+| Issue Class | Preliminary Impact | Specific Examples Found in Raw CSV | Status After Pipeline |
 | :--- | :--- | :--- | :--- |
-| **Rows × Columns** | `23 × 10` | `20 × 10` | `-3` duplicate rows |
-| **Missing Cells** | `4` (`1.74%`) | `0` (`0.00%`) | `100%` resolved |
-| **Exact Duplicate Rows** | `3` | `0` | `100%` removed |
-| **Invalid Dates (`NaT`)** | `1` (`ORD-1005`) | `0` | Imputed via median date |
-
-### Numeric Range Sanitization
-
-| Column | Raw Range `[Min, Max]` | Sanitized Range `[Min, Max]` | Notes |
-| :--- | :--- | :--- | :--- |
-| `Units_Sold` | `[-3, 15]` | `[0, 9.875]` | Negative clipped, upper outlier IQR-capped |
-| `Unit_Price` | `[400, 45000]` | `[400, 43862.5]` | Upper tail IQR-capped |
-| `Revenue` | `[-4500, 375000]` | `[0, 69675]` | `ORD-1009` derived as `18000.0`; spike capped |
-| `Customer_Age` | `[-5, 999]` | `[10.125, 57.125]` | Sentinels clipped & IQR-capped |
+| **Exact Duplicate Rows** | 🔴 High | `ORD-1001`, `ORD-1004`, and `ORD-1014` repeated (3 rows) | ✅ **Removed** (before imputation) |
+| **Inconsistent Casing & Whitespace** | 🟠 Medium | `"electronics"`, `"Electronics "`, `"FURNITURE"`, `"North"`, `"north"`, `"SOUTH"`, `"UPI"`, `"upi"`, `"  rohan sharma "` | ✅ **Unified** (Title Case + `UPI` acronym) |
+| **Placeholder & Missing Values** | 🟠 Medium | `"none"`, `"NULL"`, `"N/A"` strings; blank `Revenue` (`ORD-1009`) and `Customer_Age` (`ORD-1015`) | ✅ **Normalized & imputed / derived** |
+| **Invalid / Mixed Dates** | 🟠 Medium | `2026-01-05`, `05/01/2026`, `2026/01/07`, `"invalid_date"` (`ORD-1005`) | ✅ **Parsed & `NaT` imputed (median date)** |
+| **Domain Anomalies & Outliers** | 🔴 High | `Units_Sold = -3`, `Revenue = -4500`, `Customer_Age = -5` & `999`, spike `Revenue = 375000` (`ORD-1012`) | ✅ **Domain-clipped & IQR-capped** |
 
 ---
 
-## 📸 7. EDA Visualizations & Evidence
+## 🔧 5. Before-and-After Sanitization Logic
 
-All three visualizations are generated headless (`matplotlib.use("Agg")`) at **300 DPI** inside `eda_outputs/`:
+> [!NOTE]
+> Code snippets below are illustrative summaries of the defensive patterns implemented inside `data_cleaner.py` and `outlier_handler.py`.
 
-1. **`eda_outputs/distribution.png`** — Histogram + pure-NumPy Silverman Gaussian KDE of the primary metric (`Revenue`) with mean and median reference lines.
-2. **`eda_outputs/categorical_breakdown.png`** — Sorted horizontal bar chart comparing total `Revenue` across canonicalized `Category` levels with value labels.
-3. **`eda_outputs/correlation_heatmap.png`** — Annotated Pearson correlation heatmap (`coolwarm`, `[-1, 1]`) across non-constant, non-ID numeric features.
-4. **`sanitization_audit_report.md`** — Full 5-stage execution audit log with Before vs. After Markdown tables and deterministic business insights.
+### 5.1 🧼 Placeholder Normalization & Canonical Case Standardization
 
----
-
-## 🗂️ 8. Repository Structure
-
-```text
-week1-data-sanitization-eda-engine/
+```diff
+- # Raw messy strings split identical categories across charts:
+- "electronics", "Electronics ", "ELECTRONICS", "upi", "UPI", "NULL", "none", "N/A"
++ # Normalized via normalize_placeholders() + standardize_text_case(case_strategy="canonical"):
++ "Electronics", "Electronics", "Electronics", "UPI", "UPI", pd.NA, pd.NA, pd.NA
+5.2 🧮 Derived Arithmetic Products (Revenue = Units_Sold * Unit_Price)Diff- # Generic median imputation ignores known row-level unit economics:
+- df["Revenue"] = df["Revenue"].fillna(df["Revenue"].median())
++ # Verified derive_missing_products() restores exact arithmetic values first (ORD-1009 -> 18000.0):
++ # Only triggers when complete rows show >= 80% formula agreement.
++ missing_mask = df["Revenue"].isna() & df["Units_Sold"].notna() & df["Unit_Price"].notna()
++ df.loc[missing_mask, "Revenue"] = df.loc[missing_mask, "Units_Sold"] * df.loc[missing_mask, "Unit_Price"]
+5.3 📏 Two-Layer Outlier Mitigation & Pandas 3.0+ Dtype SafetyDiff- # Naive IQR computed on raw sentinels (-999, 999) distorts Q1, Q3, and IQR:
+- q1, q3 = df[col].quantile([0.25, 0.75])
++ # Layer 1: Clip impossible domain sentinels FIRST (e.g., Units_Sold >= 0, Customer_Age in [0, 120])
++ # Layer 2: Winsorize using Tukey fences [Q1 - 1.5*IQR, Q3 + 1.5*IQR]
++ # Safety: Promote nullable Int64 -> Float64 only when a fractional fence actually clips values
+📊 6. Verification Results (Before vs. After)6.1 Dataset Health ComparisonMetricRaw (messy_ecommerce_sales.csv)Sanitized (cleaned_ecommerce_sales.csv)ChangeRows × Columns23 × 1020 × 10-3 exact duplicatesMissing Cells4 (1.74%)0 (0.00%)100% resolvedExact Duplicate Rows30100% removedInvalid Dates (NaT)1 (ORD-1005)0Imputed via median date6.2 Numeric Range SanitizationColumnRaw Range [Min, Max]Sanitized Range [Min, Max]Sanitization ActionUnits_Sold[-3, 15][0, 9.875]Negative clipped, upper outlier IQR-cappedUnit_Price[400, 45000][400, 43862.5]Upper tail IQR-cappedRevenue[-4500, 375000][0, 69675]ORD-1009 derived as 18000.0; spike cappedCustomer_Age[-5, 999][10.125, 57.125]Sentinels clipped & IQR-capped6.3 Test Suite Verification (python -W error)Test ModuleScope✅ Passed❌ Failed⚠️ Warningstest_data_profiler.pyLoading validation, wide df.info(), missingness, duplicates, dtype summaries1300test_data_cleaner.pyPurity, placeholder normalization, canonical casing, mixed dates, Int64→Float64, derivation1100test_outlier_handler.pyPre-quantile domain clipping, IQR capping, binary/zero-IQR skips, nullable dtype promotion800test_eda_engine.pyToken-safe ID detection, 300-DPI headless PNGs, 27-figure leak check (plt.get_fignums() == [])900test_pipeline.pyEnd-to-end DataSanitizationEngine integration, CLI errors, Before/After report700TotalFull suite (python -W error -m unittest discover -v)4800📸 7. EDA Visualizations & EvidenceAll three visualizations are generated headless (matplotlib.use("Agg")) at 300 DPI inside eda_outputs/.📈 7.1 Metric Distribution📊 7.2 Category Breakdown🔥 7.3 Correlation HeatmapHistogram + pure-NumPy Silverman Gaussian KDE for Revenue with mean and median lines.Sorted horizontal bar chart of total Revenue across canonicalized Category levels.Annotated Pearson correlation matrix (coolwarm, [-1, 1]) across numeric features.📄 Additional Evidence📝 sanitization_audit_report.md — Full 5-stage execution audit log with Before vs. After Markdown tables and deterministic business insights.🧾 data/processed/cleaned_ecommerce_sales.csv — Production-ready sanitized CSV (0 missing cells, 0 duplicates).🗂️ 8. Repository Structureweek1-data-sanitization-eda-engine/
 ├── data/
 │   ├── raw/
 │   │   └── messy_ecommerce_sales.csv       # Original untouched messy dataset
@@ -152,15 +150,9 @@ week1-data-sanitization-eda-engine/
 ├── test_pipeline.py                        # End-to-end integration tests
 ├── .gitignore                              # Excludes __pycache__/ and *.pyc
 └── README.md                               # Project documentation
-💻 9. How to Run
-Prerequisites
-Python 3.10+ (verified on Python 3.14.6)
-
-Dependencies: pandas, numpy, matplotlib, seaborn
-
-1. Run the Full End-to-End Pipeline
-PowerShell
-python pipeline.py data/raw/messy_ecommerce_sales.csv `
+💻 9. Reproducibility Checklist & Local SetupCheck Python and required packages:PowerShellpython --version
+python -c "import pandas, numpy, matplotlib, seaborn; print('All dependencies ready')"
+Run the full end-to-end pipeline:PowerShellpython pipeline.py data/raw/messy_ecommerce_sales.csv `
   -o data/processed/cleaned_ecommerce_sales.csv `
   --figures-dir eda_outputs `
   --report-output sanitization_audit_report.md `
@@ -169,29 +161,9 @@ python pipeline.py data/raw/messy_ecommerce_sales.csv `
   --bound Revenue=0: `
   --bound Customer_Age=0:120 `
   --exclude-outlier-col Order_ID
-2. Run Individual Stages (Optional)
-PowerShell
-python data_profiler.py data/raw/messy_ecommerce_sales.csv -o profile_report.txt
+Run individual stages independently (optional):PowerShellpython data_profiler.py data/raw/messy_ecommerce_sales.csv -o profile_report.txt
 python data_cleaner.py data/raw/messy_ecommerce_sales.csv -o cleaned_only.csv
 python outlier_handler.py cleaned_only.csv --bound Revenue=0: -o sanitized_only.csv
 python eda_engine.py sanitized_only.csv -o eda_outputs
-3. Run the Full Test Suite (Warnings Treated as Errors)
-PowerShell
-python -W error -m unittest discover -v
-🚧 10. Limitations
-Sample Dataset Scope: The demonstrated run uses a synthetic 23-row messy e-commerce dataset (messy_ecommerce_sales.csv) designed to exercise every anomaly class; larger real-world CSVs may require tuned IQR multipliers (-k) or explicit domain bounds.
-
-IQR Winsorization Trade-off: Capping extreme values (Revenue = 375000 → 69675) protects statistical summaries from distortion, but genuine high-value bulk orders should be flagged separately if downstream modeling relies on raw tail totals.
-
-Correlation vs. Causation: The Pearson correlation heatmap measures linear relationships only and does not capture non-linear or causal patterns.
-
-Date Imputation Assumptions: Filling NaT dates with the dataset median preserves row counts for downstream analysis, though time-series forecasting workflows should evaluate dropping or explicitly flagging imputed dates instead.
-
-👤 11. Author
-Md Zahid
-
-BCA Final-Year Student | Data Science & Software Development
-
-GitHub: @mdzahid6551
-
-Built with Python, pandas, NumPy, Matplotlib & Seaborn | Week 1 Milestone — 4-Week Data Science Track
+Verify all 48 unit & integration tests with warnings treated as errors:PowerShellpython -W error -m unittest discover -v
+🚧 10. LimitationsSample dataset scope: The demonstrated run uses a synthetic 23-row messy e-commerce dataset (messy_ecommerce_sales.csv) designed to exercise every anomaly class; larger real-world CSVs may require tuned IQR multipliers (-k) or explicit domain bounds.IQR Winsorization trade-off: Capping extreme values (Revenue = 375000 → 69675) protects summary statistics from distortion, but genuine bulk orders should be flagged separately if downstream modeling relies on raw tail totals.Correlation vs. causation: The Pearson correlation heatmap measures linear relationships only and does not capture non-linear or causal effects.Date imputation assumptions: Filling NaT dates with the dataset median preserves row counts, though time-series forecasting workflows should evaluate dropping or explicitly flagging imputed dates instead.👤 11. AuthorMd ZahidBCA Final-Year Student | Data Science & Software DevelopmentGitHub: @mdzahid6551Built with Python, pandas, NumPy, Matplotlib & Seaborn | Week 1 Milestone — 4-Week Data Science Track
