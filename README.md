@@ -150,5 +150,7 @@ PowerShellpython data_profiler.py data/raw/messy_ecommerce_sales.csv -o profile_
 python data_cleaner.py data/raw/messy_ecommerce_sales.csv -o cleaned_only.csv
 python outlier_handler.py cleaned_only.csv --bound Revenue=0: -o sanitized_only.csv
 python eda_engine.py sanitized_only.csv -o eda_outputs
+
 🚧 9. Limitations & NotesDataset Scale: The demonstration uses a synthetic 23-row e-commerce CSV tailored to trigger every anomaly class. Larger datasets may warrant tuned IQR multipliers (-k) or custom domain bounds.Winsorization Trade-off: Capping extreme spikes (Revenue: 375000 → 69675) protects summary statistics, but genuine bulk enterprise orders should be preserved in a separate flag column for revenue-total reporting.Linear Correlation Only: Pearson heatmaps measure linear association and do not capture non-linear relationships or causation.Date Imputation: Median-date imputation maintains zero nulls for downstream pipelines; time-series forecasting workflows should consider dropping or flagging imputed rows instead.
+
 👤 Author Md Zahid BCA Final-Year Student  |  Data Science & Software DevelopmentBuilt with Python, pandas, NumPy, matplotlib & seaborn  ·  Week 1 Milestone — 4-Week Data Science Track
